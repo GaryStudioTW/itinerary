@@ -812,16 +812,44 @@ function parseDateStr(dateStr){
   return {month, day};
 }
 
+function parseTimeParts(timeStr){
+  const s = (timeStr||'').trim();
+  if(!s) return null;
+  if(s.includes(':')){
+    const parts = s.split(':');
+    const h = parseInt(parts[0],10);
+    const m = parseInt(parts[1],10) || 0;
+    if(isNaN(h)) return null;
+    return {h, m};
+  }
+  if(/^\d{3,4}$/.test(s)){
+    const digits = s.padStart(4,'0');
+    const h = parseInt(digits.slice(0,2),10);
+    const m = parseInt(digits.slice(2,4),10);
+    if(isNaN(h) || isNaN(m)) return null;
+    return {h, m};
+  }
+  if(/^\d{1,2}$/.test(s)){
+    const h = parseInt(s,10);
+    if(isNaN(h)) return null;
+    return {h, m:0};
+  }
+  return null;
+}
+
+function formatTimeDisplay(timeStr){
+  const t = parseTimeParts(timeStr);
+  if(!t) return escapeHtml(timeStr);
+  return `${String(t.h).padStart(2,'0')}:${String(t.m).padStart(2,'0')}`;
+}
+
 function buildDateTime(dateStr, timeStr){
   const d = parseDateStr(dateStr);
   if(!d) return null;
-  if(!(timeStr||'').trim()) return null;
+  const t = parseTimeParts(timeStr);
+  if(!t) return null;
   const now = new Date();
-  const tParts = timeStr.split(':');
-  const h = parseInt(tParts[0],10);
-  const m = parseInt(tParts[1],10) || 0;
-  if(isNaN(h)) return null;
-  return new Date(now.getFullYear(), d.month-1, d.day, h, m, 0, 0);
+  return new Date(now.getFullYear(), d.month-1, d.day, t.h, t.m, 0, 0);
 }
 
 function formatDateCard(dateStr, dayIndex){
@@ -982,9 +1010,9 @@ function renderItinerary(){
       r.className = 'list-row' + (current ? ' current' : '');
       r.innerHTML = `
         <div class="time-col">
-          <div class="t-start">${escapeHtml(row.start)}</div>
+          <div class="t-start">${formatTimeDisplay(row.start)}</div>
           <div class="t-sep">-</div>
-          <div class="t-end">${escapeHtml(row.end)}</div>
+          <div class="t-end">${formatTimeDisplay(row.end)}</div>
         </div>
         <div class="content-col">
           <div class="activity">${renderTags(row.activity)}</div>
@@ -1001,9 +1029,9 @@ function renderItinerary(){
       c.className = 'activity-card' + (current ? ' current' : '');
       c.innerHTML = `
         <div class="card-time">
-          <div class="t-start">${escapeHtml(row.start)}</div>
+          <div class="t-start">${formatTimeDisplay(row.start)}</div>
           <div class="t-sep">-</div>
-          <div class="t-end">${escapeHtml(row.end)}</div>
+          <div class="t-end">${formatTimeDisplay(row.end)}</div>
         </div>
         <div class="content-col">
           <div class="activity">${renderTags(row.activity)}</div>
