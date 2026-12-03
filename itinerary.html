@@ -815,10 +815,12 @@ function parseDateStr(dateStr){
 function buildDateTime(dateStr, timeStr){
   const d = parseDateStr(dateStr);
   if(!d) return null;
+  if(!(timeStr||'').trim()) return null;
   const now = new Date();
-  const tParts = (timeStr||'').split(':');
-  const h = parseInt(tParts[0],10) || 0;
+  const tParts = timeStr.split(':');
+  const h = parseInt(tParts[0],10);
   const m = parseInt(tParts[1],10) || 0;
+  if(isNaN(h)) return null;
   return new Date(now.getFullYear(), d.month-1, d.day, h, m, 0, 0);
 }
 
